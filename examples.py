@@ -1,4 +1,4 @@
-"""A fictional tool library's policy and three customer-support answers."""
+"""A fictional tool library's policy and answers supplied by the candidate."""
 
 POLICY = (
     "You can borrow a drill for three days. "
@@ -6,8 +6,11 @@ POLICY = (
     "We waive late fees only if the library closes unexpectedly."
 )
 
+LOAN = "you can borrow the drill for 3 days"
+WAIVER = "we waive only once in 3 weeks"
 CASES = {
-    "supported": "You can borrow a drill for 3 days.",
-    "unsupported": "We waive late fees.",
-    "mixed": "We lend safety goggles with every drill, but you can keep the drill for a week.",
+    "supported": LOAN,
+    "unsupported": WAIVER,
+    "mixed": LOAN + "\n" + WAIVER,
+    "nighttime goggles": "we lend safety goggles if you borrow night time",
 }

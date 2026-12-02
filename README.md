@@ -2,11 +2,11 @@
 
 A small Python 3 checker for customer-support answers. Give it a reference policy and an answer. It returns an ordered JSON list of claims, verdicts and the policy sentence supporting each match. It runs offline with the Python standard library.
 
-Codex wrote the implementation, fictional policy, example answers and tests. It ran the examples and tests and reproduced the cross-sentence exception issue described below.
+The candidate supplied the drill, goggles and fee-waiver answers. Codex combined the drill and waiver sentences for the mixed case, wrote the implementation, fictional policy and tests, and ran the checks.
 
 ## Run
 
-From the project directory, run the three tool-library examples with one command.
+From the project directory, run the three core cases and a nighttime goggles example with one command.
 
 ```sh
 python checker.py
@@ -25,6 +25,7 @@ The borrowing period matches the policy. The deposit gets an unsupported verdict
 1. Index complete policy sentences and keep their original text as evidence.
 2. Split an answer at sentence boundaries, semicolons and simple conjunctions such as “but we”. Keep sentences with recognized qualifiers such as “only if” together.
 3. Compare whole claims after folding case and whitespace, removing trailing periods, and converting “one” through “ten” to digits before day and hour units. This matches “three days” to “3 days” while preserving changes to durations, units and negation.
+4. For a complete loan-duration rule, allow “a drill” to support “the drill” when the item and duration match. This assumes the customer is asking about a drill covered by the generic rule. A rule about one particular drill cannot establish a general policy.
 
 ## Check the results
 
@@ -32,13 +33,14 @@ The borrowing period matches the policy. The deposit gets an unsupported verdict
 python -m unittest -v
 ```
 
-The first test checks every claim, verdict and evidence quote in the three examples. The second changes a number, a unit, a negation and a fee-waiver condition. Each change should lose the evidence match.
+The tests check claim boundaries, verdicts, evidence quotes, and changes to the item, duration, unit, negation and fee-waiver condition. They also check the direction of the loan rule and that its conditions stay attached.
 
 | Example | Expected result |
 | --- | --- |
 | Borrow a drill for 3 days | Supported by the three-day loan rule |
-| Waive late fees unconditionally | Unsupported because the waiver requires an unexpected closure |
-| Include goggles and allow a week-long loan | Goggles supported, loan duration unsupported |
+| Waive only once in 3 weeks | Unsupported because the policy gives no waiver frequency |
+| Three-day drill loan plus the waiver frequency | Loan supported, frequency unsupported |
+| Lend goggles if borrowing at night | The checker returns unsupported. Assuming a nighttime drill loan, the every-drill policy covers it. The checker misses that inference. |
 
 ## Limitations and next change
 

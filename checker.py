@@ -12,6 +12,7 @@ CLAUSE_JOIN = re.compile(r",?\s+(?:and|but)\s+(?=(?:we|you|they|it)\b)", re.I)
 QUALIFIER = re.compile(r"\b(if|when|unless|except|only|either|neither|provided)\b", re.I)
 DIGITS = dict(zip("one two three four five six seven eight nine ten".split(), range(1, 11)))
 NUMBER_WITH_UNIT = re.compile(r"\b(" + "|".join(DIGITS) + r")(?=\s+(?:days?|hours?)\b)")
+LOAN_RULE = re.compile(r"you can borrow an? ([a-z]+) for (\d+ (?:days?|hours?))")
 
 
 def sentences(text):
@@ -38,6 +39,12 @@ def check(reference, answer):
     # Index complete policy sentences. Extracting fragments from a rule could
     # accidentally strip a qualification from the evidence.
     evidence = {comparison_key(sentence): sentence for sentence in sentences(reference)}
+    # Apply a generic loan period to the item under discussion. Never infer a
+    # generic rule from a policy that mentions only a particular item.
+    for key, sentence in list(evidence.items()):
+        rule = LOAN_RULE.fullmatch(key)
+        if rule:
+            evidence.setdefault(f"you can borrow the {rule[1]} for {rule[2]}", sentence)
     results = []
     for claim in claims(answer):
         source = evidence.get(comparison_key(claim))
